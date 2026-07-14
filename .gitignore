@@ -1,0 +1,46 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+env/
+.env
+.venv/
+
+# Database (don't upload the local SQLite database)
+database.db
+*.db
+*.sqlite3
+
+# Environment variables (security - never upload these)
+.env
+.env.local
+.env.production
+
+# IDE / Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Uploaded profile pictures (user data)
+static/uploads/*.png
+static/uploads/*.jpg
+static/uploads/*.jpeg
+static/uploads/*.gif
+# Keep the default avatar
+!static/uploads/default_avatar.png
+
+# Build artifacts
+*.egg-info/
+dist/
+build/

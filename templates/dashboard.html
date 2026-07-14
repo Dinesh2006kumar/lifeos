@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}LifeOS - Personal Productivity Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome & Live Header -->
+<div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1>{{ greeting }}, {{ current_user.username }}</h1>
+        <p>Today is <strong style="color: var(--text-main);">{{ today_date }}</strong>. Here's your overview for today.</p>
+    </div>
+    
+    <!-- Focus Mode Overlay trigger -->
+    <button id="focus-mode-toggle" class="btn-gradient" style="padding: 10px 20px; font-size: 14px;">
+        <i class="fa-solid fa-moon"></i> Enter Focus Mode
+    </button>
+</div>
+
+<!-- Streaks and Scores Cards Row -->
+<div class="stats-cards-row">
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="color: var(--primary); background: var(--primary-glow);">
+            <i class="fa-solid fa-fire"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ habit_streak }} Days</h3>
+            <p>Current Habit Streak</p>
+        </div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="color: var(--success); background: rgba(16, 185, 129, 0.15);">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ weekly_streak }} Weeks</h3>
+            <p>Weekly Completed Streak</p>
+        </div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="color: var(--info); background: rgba(14, 165, 233, 0.15);">
+            <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ today_score }} XP</h3>
+            <p>Productivity Score Today</p>
+        </div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="color: var(--warning); background: rgba(245, 158, 11, 0.15);">
+            <i class="fa-solid fa-star"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ weekly_avg }} XP</h3>
+            <p>Weekly Avg Score</p>
+        </div>
+    </div>
+</div>
+
+<!-- Main Dashboard Grid Layout -->
+<div class="dashboard-grid">
+    <!-- Left Column (Tasks, Schedules, Habit List) -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Today's Tasks checklist -->
+        <div class="glass-card">
+            <div class="card-header">
+                <h2>Today's Tasks</h2>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="quick-task-title" placeholder="Quick add task..." style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; padding: 4px 12px; color: var(--text-main); font-size: 13px;">
+                    <button id="quick-task-add-btn" class="btn-gradient" style="padding: 4px 12px; border-radius: 8px; font-size: 13px;"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </div>
+            <div class="card-content">
+                <div id="dashboard-task-list" class="list-container">
+                    {% for t in today_tasks %}
+                    <div class="list-item">
+                        <div class="item-left">
+                            <button class="item-check-btn task-check-btn {% if t.status == 'Completed' %}checked{% endif %}" data-id="{{ t.id }}">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <span class="item-title {% if t.status == 'Completed' %}completed{% endif %}">{{ t.title }}</span>
+                        </div>
+                        <span class="badge badge-priority-{{ t.priority }}">{{ t.priority }}</span>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; color: var(--text-muted); padding: 12px; font-size: 14px;">
+                        No tasks due today. Use the input above to quickly add one!
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Daily Schedule Time Blocks -->
+        <div class="glass-card">
+            <div class="card-header">
+                <h2>Today's Time-Blocked Schedule</h2>
+                <a href="{{ url_for('schedule.index') }}" style="color: var(--primary); font-size: 13px; font-weight: 600;">Manage Schedule <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="card-content">
+                <div class="list-container">
+                    {% for s in today_schedules %}
+                    <div class="list-item schedule-item-row" data-id="{{ s.id }}" data-time="{{ s.time }}" data-name="{{ s.task_name }}">
+                        <div class="item-left">
+                            <button class="item-check-btn schedule-check-btn {% if s.completed %}checked{% endif %}" data-id="{{ s.id }}">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <div>
+                                <span style="font-size: 11px; color: var(--primary); font-weight: 600; display: block;">{{ s.time }}</span>
+                                <span class="item-title {% if s.completed %}completed{% endif %}">{{ s.task_name }}</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 6px; align-items: center;">
+                            <span style="font-size: 11px; opacity: 0.6; padding: 2px 8px; background: rgba(255,255,255,0.05); border-radius: 10px;">{{ s.category }}</span>
+                            <span class="badge badge-priority-{{ s.priority }}">{{ s.priority }}</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; color: var(--text-muted); padding: 12px; font-size: 14px;">
+                        Your schedule is empty for today. <a href="{{ url_for('schedule.index') }}" style="color: var(--primary); font-weight: 500;">Add time blocks here.</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Health and Study Quick stats -->
+        <div class="grid-col-2">
+            <!-- Health Tracker Box -->
+            <div class="glass-card" style="padding: 20px;">
+                <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;"><i class="fa-solid fa-heart-pulse text-rose-500"></i> Health Metrics Today</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 14px;">
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+                        <span>Sleep:</span>
+                        <strong style="color: var(--text-main);">{{ sleep_hours }}h</strong>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+                        <span>Water:</span>
+                        <strong id="dashboard-water-value" style="color: var(--primary);">{{ water_intake }}L</strong>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+                        <span>Exercise:</span>
+                        <strong style="color: var(--success);">{{ workout_time }}m</strong>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+                        <span>Mood:</span>
+                        <strong style="color: var(--warning);">{{ mood }}</strong>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+                    <button id="quick-add-water" class="btn-gradient" style="padding: 6px 14px; font-size: 12px;"><i class="fa-solid fa-glass-water"></i> Add 250ml</button>
+                    <a href="{{ url_for('health.index') }}" style="font-size: 12px; color: var(--text-muted);">View Health logs <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Study Tracker Box -->
+            <div class="glass-card" style="padding: 20px;">
+                <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;"><i class="fa-solid fa-graduation-cap text-purple-500"></i> Study Metrics Today</h3>
+                <div style="text-align: center; padding: 10px 0;">
+                    <span style="font-size: 36px; font-weight: 700; color: var(--primary);">{{ study_hours }}</span>
+                    <span style="color: var(--text-muted); font-size: 14px; display: block; margin-top: -6px;">Hours Studied Today</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; border-top: 1px solid var(--glass-border); padding-top: 12px;">
+                    <a href="{{ url_for('study.index') }}" class="btn-gradient" style="padding: 6px 14px; font-size: 12px;"><i class="fa-solid fa-pen-clip"></i> Log Study Session</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Right Column (Progress, Pomodoro, Habits, AI suggestions) -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Today's Progress Ring card -->
+        <div class="glass-card progress-ring-container">
+            <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; align-self: flex-start;">Overall Daily Progress</h2>
+            <div class="circular-progress" id="dashboard-progress-ring">
+                <span class="progress-value">{{ completion_percentage }}%</span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 13px; margin-top: 16px; text-align: center;">
+                Schedules, tasks, and habits completed today.
+            </p>
+        </div>
+
+        <!-- Pomodoro Timer Widget -->
+        <div class="glass-card pomodoro-card" style="padding: 24px;">
+            <h2 style="font-size: 16px; font-weight: 600; text-align: left; margin-bottom: 8px;"><i class="fa-solid fa-stopwatch text-red-500"></i> Pomodoro Timer</h2>
+            <span id="pomodoro-type" style="font-size: 12px; color: var(--primary); text-transform: uppercase; font-weight: 600;">Focus Mode</span>
+            
+            <div class="timer-display" id="pomodoro-timer">25:00</div>
+            
+            <div class="timer-controls">
+                <button class="btn-icon" id="pomodoro-start" title="Start Timer"><i class="fa-solid fa-play"></i></button>
+                <button class="btn-icon" id="pomodoro-pause" title="Pause Timer"><i class="fa-solid fa-pause"></i></button>
+                <button class="btn-icon" id="pomodoro-reset" title="Reset Timer"><i class="fa-solid fa-rotate-left"></i></button>
+            </div>
+        </div>
+
+        <!-- Dynamic Habits Widget -->
+        <div class="glass-card" style="padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="font-size: 16px; font-weight: 600;"><i class="fa-solid fa-repeat text-emerald-500"></i> Today's Habits</h3>
+                <a href="{{ url_for('habit.index') }}" style="font-size: 12px; color: var(--text-muted);">Manage <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            
+            <!-- Quick list of first 5 habits -->
+            <div class="list-container">
+                {% for h in current_user.habits[:5] %}
+                <div class="list-item" style="padding: 8px 12px;">
+                    <div class="item-left">
+                        {% set log = current_user.habits|selectattr('id', 'equalto', h.id)|map(attribute='logs')|first|selectattr('date', 'equalto', today_date)|first %}
+                        <button class="item-check-btn habit-check-btn {% if h.last_completed == today_date or (completed_habits_count > 0 and h.id in habit_status) %}checked{% endif %}" data-id="{{ h.id }}">
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                        <span class="item-title" style="font-size: 14px;">{{ h.name }}</span>
+                    </div>
+                    <span class="streak-badge-{{ h.id }}" style="font-size: 12px; font-weight: 600; color: var(--text-muted);">
+                        <i class="fa-solid fa-fire text-amber-500"></i> {{ h.streak }}
+                    </span>
+                </div>
+                {% else %}
+                <div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 10px;">No habits seeded.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- AI Productivity Suggestions (Loaded via API) -->
+        <div class="glass-card" style="padding: 20px;">
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 14px;"><i class="fa-solid fa-brain text-purple-500"></i> AI Productivity Insights</h3>
+            <div id="ai-suggestions-container" style="display: flex; flex-direction: column; gap: 12px;">
+                <!-- Loading placeholder -->
+                <div style="text-align: center; padding: 10px; color: var(--text-muted); font-size: 14px;">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Analyzing tracker trends...
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Set circular progress ring value using conic gradient
+        const ring = document.getElementById('dashboard-progress-ring');
+        if (ring) {
+            const percentage = {{ completion_percentage }};
+            const primaryColor = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#3b82f6';
+            const hoverBg = getComputedStyle(document.body).getPropertyValue('--hover-bg').trim() || 'rgba(255, 255, 255, 0.05)';
+            ring.style.background = `conic-gradient(${primaryColor} ${percentage * 3.6}deg, ${hoverBg} 0deg)`;
+        }
+
+        // Fetch AI Suggestions asynchronously
+        fetchAISuggestions();
+    });
+
+    async function fetchAISuggestions() {
+        const container = document.getElementById('ai-suggestions-container');
+        if (!container) return;
+        
+        try {
+            const res = await fetch('/api/ai_suggestions');
+            if (res.ok) {
+                const data = await res.json();
+                container.innerHTML = ''; // Clear loading
+                
+                data.forEach(item => {
+                    let borderCol = '#a78bfa'; // Purple
+                    if (item.color === 'rose') borderCol = '#fb7185';
+                    if (item.color === 'emerald') borderCol = '#34d399';
+                    if (item.color === 'blue') borderCol = '#60a5fa';
+                    if (item.color === 'amber') borderCol = '#fbbf24';
+                    
+                    const div = document.createElement('div');
+                    div.style.background = 'rgba(255,255,255,0.01)';
+                    div.style.border = '1px solid var(--glass-border)';
+                    div.style.borderLeft = `4px solid ${borderCol}`;
+                    div.style.padding = '12px';
+                    div.style.borderRadius = '8px';
+                    div.style.display = 'flex';
+                    div.style.gap = '12px';
+                    div.style.alignItems = 'flex-start';
+                    
+                    div.innerHTML = `
+                        <div style="color: ${borderCol}; font-size: 16px; margin-top: 2px;"><i class="fa-solid ${item.icon}"></i></div>
+                        <div style="font-size: 13px;">
+                            <strong style="color: var(--text-main); display: block; margin-bottom: 2px;">${item.title}</strong>
+                            <span style="color: var(--text-muted);">${item.text}</span>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            } else {
+                container.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px;">Failed to load insights.</div>`;
+            }
+        } catch (e) {
+            console.error('Error fetching suggestions', e);
+            container.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px;">Failed to load insights.</div>`;
+        }
+    }
+</script>
+{% endblock %}

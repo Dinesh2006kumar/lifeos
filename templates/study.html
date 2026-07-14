@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}LifeOS - Study Tracker{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Study Tracker</h1>
+    <p>Invest focus hours into coding, algorithms, and projects to unlock knowledge achievements.</p>
+</div>
+
+<!-- Highlight Stat Summary Cards -->
+<div class="stats-cards-row" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 24px;">
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="color: var(--primary); background: var(--primary-glow);">
+            <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_hours }} Hours</h3>
+            <p>Total Time Invested</p>
+        </div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="color: var(--success); background: rgba(16, 185, 129, 0.15);">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ logs|length }} Sessions</h3>
+            <p>Study Logs Recorded</p>
+        </div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-icon" style="color: var(--info); background: rgba(14, 165, 233, 0.15);">
+            <i class="fa-solid fa-award"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ (total_hours * 15)|int }} XP</h3>
+            <p>XP Earned from Study</p>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Log Entries Table -->
+    <div class="glass-card">
+        <div class="card-header">
+            <h2>Study History</h2>
+        </div>
+        <div class="card-content" style="padding-top: 10px;">
+            <div class="list-container">
+                {% for log in logs %}
+                <div class="list-item" style="padding: 16px 20px;">
+                    <div style="display: flex; align-items: center; gap: 20px; flex-grow: 1;">
+                        <!-- Completion Toggle -->
+                        <form action="{{ url_for('study.toggle', log_id=log.id) }}" method="POST" style="margin: 0;">
+                            <button type="submit" class="item-check-btn {% if log.completed %}checked{% endif %}">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </form>
+                        
+                        <div>
+                            <span style="font-size: 16px; font-weight: 600; color: var(--text-main);">
+                                {{ log.topic }} - <strong style="color: var(--primary);">{{ log.hours }} Hours</strong>
+                            </span>
+                            {% if log.notes %}
+                            <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px; line-height: 1.4;">
+                                {{ log.notes }}
+                            </p>
+                            {% endif %}
+                            <span style="font-size: 11px; opacity: 0.6; display: block; margin-top: 6px;">
+                                Date Studied: {{ log.date.strftime('%B %d, %Y') }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <!-- Delete Session -->
+                        <form action="{{ url_for('study.delete', log_id=log.id) }}" method="POST" style="margin: 0;">
+                            <button type="submit" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; font-size: 16px;" onclick="return confirm('Delete this study session?')" title="Delete Log">
+                                <i class="fa-solid fa-trash-can" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <div style="text-align: center; color: var(--text-muted); padding: 40px 20px;">
+                    <i class="fa-solid fa-book" style="font-size: 48px; opacity: 0.3; margin-bottom: 16px; display: block;"></i>
+                    No study sessions recorded. Use the tracker on the right to log your first session!
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Study Log Form -->
+    <div class="glass-card" style="height: fit-content;">
+        <div class="card-header">
+            <h2>Log Study Session</h2>
+        </div>
+        <form action="{{ url_for('study.add') }}" method="POST" class="card-content" style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="topic" class="form-label">Study Subject</label>
+                <select class="form-control" id="topic" name="topic">
+                    {% for topic in topics %}
+                    <option value="{{ topic }}">{{ topic }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="hours" class="form-label">Time Spent (Hours)</label>
+                <input type="number" class="form-control" id="hours" name="hours" step="0.5" min="0.5" max="12.0" value="1.0" required>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="date" class="form-label">Date Studied</label>
+                <input type="date" class="form-control" id="date" name="date" value="{{ today_date_str }}" required>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="notes" class="form-label">Study Notes / Topics Covered</label>
+                <textarea class="form-control" id="notes" name="notes" placeholder="e.g. Completed Linked Lists operations and solved 3 problems..." rows="3" style="resize: none;"></textarea>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding-top: 6px;">
+                    <input type="checkbox" name="completed" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
+                    Mark session as Completed
+                </label>
+            </div>
+            
+            <button type="submit" class="btn-gradient" style="margin-top: 10px;">
+                <i class="fa-solid fa-floppy-disk"></i> Save Study Session
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

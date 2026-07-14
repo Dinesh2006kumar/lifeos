@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LifeOS - Personal Tracker{% endblock %}</title>
+    
+    <!-- Google Fonts Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Theme CSS and Core CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="theme-{{ theme_color }} {% if dark_mode %}dark{% else %}light{% endif %}">
+
+    <!-- Toast Alerts Container -->
+    <div id="toast-alerts-container" class="alerts-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }}">
+                        {% if category == 'success' %}
+                            <i class="fa-solid fa-check-circle"></i>
+                        {% elif category == 'danger' or category == 'error' %}
+                            <i class="fa-solid fa-exclamation-triangle"></i>
+                        {% else %}
+                            <i class="fa-solid fa-info-circle"></i>
+                        {% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="app-container">
+        {% if current_user.is_authenticated %}
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-rocket"></i>
+                <span>LifeOS</span>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="sidebar-item {% if request.blueprint == 'dashboard' %}active{% endif %}">
+                    <a href="{{ url_for('dashboard.index') }}">
+                        <i class="fa-solid fa-gauge"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'schedule' %}active{% endif %}">
+                    <a href="{{ url_for('schedule.index') }}">
+                        <i class="fa-solid fa-calendar-day"></i>
+                        <span>Schedule</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'habit' %}active{% endif %}">
+                    <a href="{{ url_for('habit.index') }}">
+                        <i class="fa-solid fa-repeat"></i>
+                        <span>Habit Tracker</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'goal' %}active{% endif %}">
+                    <a href="{{ url_for('goal.index') }}">
+                        <i class="fa-solid fa-bullseye"></i>
+                        <span>Goal Manager</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'study' %}active{% endif %}">
+                    <a href="{{ url_for('study.index') }}">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Study Tracker</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'health' %}active{% endif %}">
+                    <a href="{{ url_for('health.index') }}">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                        <span>Health Tracker</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'journal' %}active{% endif %}">
+                    <a href="{{ url_for('journal.index') }}">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Journal</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'calendar' %}active{% endif %}">
+                    <a href="{{ url_for('calendar.index') }}">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <span>Calendar</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'reports' %}active{% endif %}">
+                    <a href="{{ url_for('reports.index') }}">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'settings' %}active{% endif %}">
+                    <a href="{{ url_for('settings.index') }}">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- Sidebar Footer Profile Widget -->
+            <div class="sidebar-footer">
+                <a href="{{ url_for('auth.profile') }}">
+                    <img src="{{ url_for('static', filename='uploads/' + current_user.profile_pic) }}" alt="Avatar" class="user-avatar" onerror="this.src='/static/uploads/default_avatar.png';">
+                </a>
+                <div class="user-details">
+                    <span class="user-name">{{ current_user.username }}</span>
+                    <span class="user-xp-bar level-badge-val">Lvl {{ user_level }}</span>
+                    <span class="user-xp-bar xp-badge-val" style="font-size: 11px; opacity: 0.8;">{{ user_xp }} XP</span>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" style="margin-left: auto; color: var(--text-muted); font-size: 18px;" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </a>
+            </div>
+        </aside>
+        {% endif %}
+
+        <!-- Main Wrapper -->
+        <main class="main-wrapper" style="{% if not current_user.is_authenticated %}margin-left: 0;{% endif %}">
+            
+            {% if current_user.is_authenticated %}
+            <!-- Top Navigation Bar -->
+            <header class="top-navbar">
+                <div class="nav-left">
+                    <i id="sidebar-toggle-btn" class="fa-solid fa-bars sidebar-toggle"></i>
+                    <div id="live-clock" class="live-time-display">
+                        <i class="fa-regular fa-clock"></i> Loading Clock...
+                    </div>
+                </div>
+                
+                <div class="nav-right">
+                    <!-- Dynamic Weather Widget -->
+                    <div class="weather-widget">
+                        <i id="weather-icon" class="fa-solid fa-cloud-sun"></i>
+                        <span id="weather-temp">--°C</span>
+                        <span id="weather-desc" style="opacity: 0.7;">Loading...</span>
+                    </div>
+                    
+                    <!-- Level / Points Badge -->
+                    <div class="xp-badge">
+                        <i class="fa-solid fa-award"></i> <span class="level-badge-val">Lvl {{ user_level }}</span> (<span class="xp-badge-val">{{ user_xp }} XP</span>)
+                    </div>
+                </div>
+            </header>
+            {% endif %}
+
+            <!-- Page Content Body -->
+            <div class="content-body">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Core Javascript Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% if current_user.is_authenticated %}
+    <script src="{{ url_for('static', filename='js/pomodoro.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    {% endif %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

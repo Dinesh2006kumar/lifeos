@@ -1,0 +1,84 @@
+/* LifeOS Theme Variables Configuration */
+
+/* Theme Accent Definitions */
+.theme-blue {
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-glow: rgba(59, 130, 246, 0.35);
+    --accent: #60a5fa;
+}
+
+.theme-emerald {
+    --primary: #10b981;
+    --primary-hover: #059669;
+    --primary-glow: rgba(16, 185, 129, 0.35);
+    --accent: #34d399;
+}
+
+.theme-purple {
+    --primary: #8b5cf6;
+    --primary-hover: #7c3aed;
+    --primary-glow: rgba(139, 92, 246, 0.35);
+    --accent: #a78bfa;
+}
+
+.theme-amber {
+    --primary: #f59e0b;
+    --primary-hover: #d97706;
+    --primary-glow: rgba(245, 158, 11, 0.35);
+    --accent: #fbbf24;
+}
+
+.theme-rose {
+    --primary: #f43f5e;
+    --primary-hover: #e11d48;
+    --primary-glow: rgba(244, 63, 94, 0.35);
+    --accent: #fb7185;
+}
+
+/* Light / Dark Mode Color Systems */
+body.dark {
+    --bg-gradient-start: #080711;
+    --bg-gradient-end: #0f172a;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    
+    /* Glassmorphism settings for Dark Mode */
+    --glass-bg: rgba(30, 41, 59, 0.45);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: rgba(0, 0, 0, 0.35);
+    --sidebar-bg: rgba(15, 23, 42, 0.6);
+    --hover-bg: rgba(255, 255, 255, 0.06);
+    
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --info: #0ea5e9;
+    
+    --card-header-bg: rgba(255, 255, 255, 0.03);
+    --input-bg: rgba(15, 23, 42, 0.5);
+    --input-border: rgba(255, 255, 255, 0.1);
+}
+
+body.light {
+    --bg-gradient-start: #f1f5f9;
+    --bg-gradient-end: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    
+    /* Glassmorphism settings for Light Mode */
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(15, 23, 42, 0.08);
+    --glass-shadow: rgba(15, 23, 42, 0.08);
+    --sidebar-bg: rgba(241, 245, 249, 0.7);
+    --hover-bg: rgba(15, 23, 42, 0.05);
+    
+    --success: #059669;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --info: #0284c7;
+    
+    --card-header-bg: rgba(0, 0, 0, 0.02);
+    --input-bg: rgba(255, 255, 255, 0.8);
+    --input-border: rgba(0, 0, 0, 0.1);
+}

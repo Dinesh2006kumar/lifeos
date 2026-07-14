@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}LifeOS - Goal Manager{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Goal Management</h1>
+    <p>Set targets across different timeframes and track your progress to completion.</p>
+</div>
+
+<!-- Tabs selector for Goal Types (Daily, Weekly, Monthly, Yearly) -->
+<div style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px; overflow-x: auto;">
+    <button class="btn-gradient tab-btn active" onclick="switchGoalTab('Daily')" id="tab-btn-Daily" style="padding: 8px 18px; font-size: 13px; box-shadow: none;">Daily Goals</button>
+    <button class="btn-gradient tab-btn" onclick="switchGoalTab('Weekly')" id="tab-btn-Weekly" style="padding: 8px 18px; font-size: 13px; box-shadow: none; background: rgba(255,255,255,0.05); color: var(--text-muted);">Weekly Goals</button>
+    <button class="btn-gradient tab-btn" onclick="switchGoalTab('Monthly')" id="tab-btn-Monthly" style="padding: 8px 18px; font-size: 13px; box-shadow: none; background: rgba(255,255,255,0.05); color: var(--text-muted);">Monthly Goals</button>
+    <button class="btn-gradient tab-btn" onclick="switchGoalTab('Yearly')" id="tab-btn-Yearly" style="padding: 8px 18px; font-size: 13px; box-shadow: none; background: rgba(255,255,255,0.05); color: var(--text-muted);">Yearly Goals</button>
+</div>
+
+<div class="dashboard-grid" style="grid-template-columns: 2fr 1fr;">
+    <!-- Active Goals List -->
+    <div>
+        {% for gtype, glist in goals_by_type.items() %}
+        <div class="goal-tab-content" id="goal-tab-{{ gtype }}" style="{% if gtype != 'Daily' %}display: none;{% endif %} flex-direction: column; gap: 20px;">
+            <div class="glass-card" style="padding: 24px;">
+                <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 18px;">{{ gtype }} Goals ({{ glist|length }} Active)</h2>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    {% for g in glist %}
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 18px; border-radius: 12px;">
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                            <div>
+                                <h3 style="font-size: 18px; font-weight: 600; color: var(--text-main);">{{ g.title }}</h3>
+                                {% if g.description %}
+                                <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">{{ g.description }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <span class="badge badge-priority-{{ g.priority }}">{{ g.priority }}</span>
+                                <span style="font-size: 12px; color: var(--text-muted);">Deadline: {{ g.deadline.strftime('%b %d') }}</span>
+                                
+                                <form action="{{ url_for('goal.delete', goal_id=g.id) }}" method="POST" style="margin: 0;">
+                                    <button type="submit" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; font-size: 15px;" onclick="return confirm('Delete this goal?')" title="Delete Goal">
+                                        <i class="fa-solid fa-trash-can" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Tracking Form -->
+                        <form action="{{ url_for('goal.update', goal_id=g.id) }}" method="POST" style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                            <div style="flex-grow: 1; min-width: 200px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: var(--text-muted);">
+                                    <span>Progress:</span>
+                                    <strong style="color: var(--text-main);">{{ g.progress }}%</strong>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="range" name="progress" min="0" max="100" value="{{ g.progress }}" oninput="this.nextElementSibling.innerText = this.value + '%'" style="width: 100%; accent-color: var(--primary); cursor: pointer;">
+                                    <span style="font-size: 12px; min-width: 32px; text-align: right;">{{ g.progress }}%</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <select class="form-control" name="status" style="padding: 6px 12px; font-size: 13px;">
+                                    <option value="Pending" {% if g.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="In Progress" {% if g.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                    <option value="Completed" {% if g.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                </select>
+                                
+                                <button type="submit" class="btn-gradient" style="padding: 6px 16px; font-size: 13px; box-shadow: none;">
+                                    Update
+                                </button>
+                            </div>
+                        </form>
+                        
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; color: var(--text-muted); padding: 30px 10px;">
+                        No active {{ gtype.lower() }} goals. Write one on the right to start tracking.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Create Goal Form -->
+    <div class="glass-card" style="height: fit-content;">
+        <div class="card-header">
+            <h2>Add Goal</h2>
+        </div>
+        <form action="{{ url_for('goal.add') }}" method="POST" class="card-content" style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="title" class="form-label">Goal Title</label>
+                <input type="text" class="form-control" id="title" name="title" placeholder="e.g. Finish Python Course" required>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="description" class="form-label">Description (Optional)</label>
+                <textarea class="form-control" id="description" name="description" placeholder="Notes or metrics..." rows="3" style="resize: none;"></textarea>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="deadline" class="form-label">Deadline</label>
+                <input type="date" class="form-control" id="deadline" name="deadline" required>
+            </div>
+            
+            <div class="grid-col-2" style="gap: 12px; margin-bottom: 0;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="type" class="form-label">Goal Type</label>
+                    <select class="form-control" id="type" name="type">
+                        <option value="Daily">Daily</option>
+                        <option value="Weekly" selected>Weekly</option>
+                        <option value="Monthly">Monthly</option>
+                        <option value="Yearly">Yearly</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="priority" class="form-label">Priority</label>
+                    <select class="form-control" id="priority" name="priority">
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-gradient" style="margin-top: 10px;">
+                <i class="fa-solid fa-bullseye"></i> Create Goal
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchGoalTab(type) {
+        // Hide all tab contents
+        document.querySelectorAll('.goal-tab-content').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        // Show selected tab content
+        document.getElementById(`goal-tab-${type}`).style.display = 'flex';
+        
+        // Reset tab buttons style
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.style.background = 'rgba(255,255,255,0.05)';
+            btn.style.color = 'var(--text-muted)';
+        });
+        
+        // Highlight active tab button
+        const activeBtn = document.getElementById(`tab-btn-${type}`);
+        if (activeBtn) {
+            activeBtn.style.background = 'linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%)';
+            activeBtn.style.color = '#fff';
+        }
+    }
+</script>
+{% endblock %}

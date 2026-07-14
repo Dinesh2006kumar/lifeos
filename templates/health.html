@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}LifeOS - Health & Habit Tracker{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1>Health Tracker</h1>
+        <p>Monitor your physical energy, hydration, workout logs, sleep quality, and mental mood.</p>
+    </div>
+    
+    <!-- Date selection -->
+    <form action="{{ url_for('health.index') }}" method="GET" style="display: flex; gap: 8px; align-items: center;">
+        <label for="date-select" class="form-label" style="margin: 0; white-space: nowrap;">Change Date:</label>
+        <input type="date" id="date-select" name="date" class="form-control" value="{{ selected_date_str }}" onchange="this.form.submit()" style="padding: 8px 12px; font-size: 14px;">
+    </form>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Log Form Card -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Current Log Details -->
+        <div class="glass-card" style="padding: 24px;">
+            <h2 style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Metrics on {{ selected_date.strftime('%B %d, %Y') }}</h2>
+            
+            {% if health_log %}
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px;">
+                    <span style="font-size: 12px; color: var(--text-muted); display: block;">Sleep Time:</span>
+                    <strong style="font-size: 18px; color: var(--text-main);">{{ health_log.sleep_hours }} Hours</strong>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px;">
+                    <span style="font-size: 12px; color: var(--text-muted); display: block;">Water Intake:</span>
+                    <strong style="font-size: 18px; color: var(--primary);">{{ health_log.water_intake }} Liters</strong>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px;">
+                    <span style="font-size: 12px; color: var(--text-muted); display: block;">Exercise Duration:</span>
+                    <strong style="font-size: 18px; color: var(--success);">{{ health_log.exercise_time }} Minutes</strong>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px;">
+                    <span style="font-size: 12px; color: var(--text-muted); display: block;">Steps Logged:</span>
+                    <strong style="font-size: 18px; color: var(--info);">{{ health_log.steps }} Steps</strong>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px;">
+                    <span style="font-size: 12px; color: var(--text-muted); display: block;">Calorie Intake:</span>
+                    <strong style="font-size: 18px; color: var(--warning);">{{ health_log.calories }} kcal</strong>
+                </div>
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px;">
+                    <span style="font-size: 12px; color: var(--text-muted); display: block;">Body Weight:</span>
+                    <strong style="font-size: 18px; color: var(--text-main);">{{ health_log.weight }} kg</strong>
+                </div>
+            </div>
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; background: var(--primary-glow); padding: 10px 16px; border-radius: 8px; color: var(--text-main);">
+                <span>Recorded Mood:</span>
+                <strong><i class="fa-regular fa-face-smile"></i> {{ health_log.mood }}</strong>
+            </div>
+            {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 20px;">
+                No metrics logged for this date. Complete the form below to save.
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Log Health Form -->
+        <div class="glass-card">
+            <div class="card-header">
+                <h2>Log Metrics</h2>
+            </div>
+            <form action="{{ url_for('health.index') }}" method="POST" class="card-content" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                <input type="hidden" name="date" value="{{ selected_date_str }}">
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="sleep_hours" class="form-label">Sleep Hours</label>
+                    <input type="number" step="0.1" class="form-control" id="sleep_hours" name="sleep_hours" value="{{ health_log.sleep_hours|default(7.0) }}">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="water_intake" class="form-label">Water Intake (Liters)</label>
+                    <input type="number" step="0.1" class="form-control" id="water_intake" name="water_intake" value="{{ health_log.water_intake|default(2.0) }}">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="exercise_time" class="form-label">Exercise Duration (Mins)</label>
+                    <input type="number" class="form-control" id="exercise_time" name="exercise_time" value="{{ health_log.exercise_time|default(30) }}">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="steps" class="form-label">Steps Count</label>
+                    <input type="number" class="form-control" id="steps" name="steps" value="{{ health_log.steps|default(5000) }}">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="calories" class="form-label">Calories Eaten (kcal)</label>
+                    <input type="number" class="form-control" id="calories" name="calories" value="{{ health_log.calories|default(2000) }}">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="weight" class="form-label">Body Weight (kg)</label>
+                    <input type="number" step="0.1" class="form-control" id="weight" name="weight" value="{{ health_log.weight|default(70.0) }}">
+                </div>
+                
+                <div class="form-group" style="grid-column: span 2; margin-bottom: 0;">
+                    <label for="mood" class="form-label">Recorded Mood</label>
+                    <select class="form-control" id="mood" name="mood">
+                        <option value="Excellent" {% if health_log and health_log.mood == 'Excellent' %}selected{% endif %}>Excellent</option>
+                        <option value="Good" {% if health_log and health_log.mood == 'Good' %}selected{% endif %}>Good</option>
+                        <option value="Neutral" {% if not health_log or health_log.mood == 'Neutral' %}selected{% endif %}>Neutral</option>
+                        <option value="Bad" {% if health_log and health_log.mood == 'Bad' %}selected{% endif %}>Bad</option>
+                        <option value="Awful" {% if health_log and health_log.mood == 'Awful' %}selected{% endif %}>Awful</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-gradient" style="grid-column: span 2; margin-top: 10px;">
+                    <i class="fa-solid fa-heart-pulse"></i> Save Health Log
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Visual Charts -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Sleep History Graph -->
+        <div class="glass-card" style="padding: 20px;">
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;"><i class="fa-solid fa-bed text-indigo-500"></i> Sleep Analysis (Last 7 Days)</h3>
+            <div style="height: 180px; position: relative;">
+                <canvas id="sleep-history-chart" 
+                        data-labels='{{ history_logs|map(attribute="date")|map("strftime", "%b %d")|list|tojson }}'
+                        data-values='{{ history_logs|map(attribute="sleep_hours")|list|tojson }}'>
+                </canvas>
+            </div>
+        </div>
+
+        <!-- Water Intake History Graph -->
+        <div class="glass-card" style="padding: 20px;">
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;"><i class="fa-solid fa-droplet text-blue-500"></i> Water Intake History (Last 7 Days)</h3>
+            <div style="height: 180px; position: relative;">
+                <canvas id="water-history-chart" 
+                        data-labels='{{ history_logs|map(attribute="date")|map("strftime", "%b %d")|list|tojson }}'
+                        data-values='{{ history_logs|map(attribute="water_intake")|list|tojson }}'>
+                </canvas>
+            </div>
+        </div>
+
+        <!-- Steps History Graph -->
+        <div class="glass-card" style="padding: 20px;">
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;"><i class="fa-solid fa-shoe-prints text-emerald-500"></i> Steps Analysis (Last 7 Days)</h3>
+            <div style="height: 180px; position: relative;">
+                <canvas id="steps-history-chart" 
+                        data-labels='{{ history_logs|map(attribute="date")|map("strftime", "%b %d")|list|tojson }}'
+                        data-values='{{ history_logs|map(attribute="steps")|list|tojson }}'>
+                </canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include charts.js -->
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

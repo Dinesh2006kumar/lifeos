@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}LifeOS - Productivity Reports{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Productivity Reports</h1>
+    <p>Generate summaries of your accomplishments, habit streaks, study investiture, and export them as PDF documents.</p>
+</div>
+
+<div class="dashboard-grid" style="grid-template-columns: 1fr 2fr;">
+    <!-- Generate Report Controls -->
+    <div class="glass-card" style="height: fit-content;">
+        <div class="card-header">
+            <h2>Generate Report</h2>
+        </div>
+        <form action="{{ url_for('reports.generate') }}" method="POST" class="card-content" style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="report_type" class="form-label">Report Period</label>
+                <select class="form-control" id="report_type" name="report_type">
+                    <option value="Daily">Daily Report (Today)</option>
+                    <option value="Weekly" selected>Weekly Report (Past 7 Days)</option>
+                    <option value="Monthly">Monthly Report (Past 30 Days)</option>
+                </select>
+            </div>
+            
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">
+                Generating a report compiles your schedule compliance, task completion rates, habit logs, and total study hours into a historical snapshot.
+            </p>
+            
+            <button type="submit" class="btn-gradient">
+                <i class="fa-solid fa-sync"></i> Compile Statistics
+            </button>
+        </form>
+    </div>
+
+    <!-- Generated Reports Log -->
+    <div class="glass-card">
+        <div class="card-header">
+            <h2>Report Logs</h2>
+        </div>
+        <div class="card-content" style="padding-top: 10px;">
+            <div class="list-container">
+                {% for r in reports %}
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 18px; border-radius: 12px; display: flex; flex-direction: column; gap: 14px;">
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 8px;">
+                        <div>
+                            <strong style="font-size: 16px; color: var(--text-main);">{{ r.type }} Summary</strong>
+                            <span style="font-size: 12px; color: var(--text-muted); display: block; margin-top: 2px;">
+                                Period: {{ r.start_date.strftime('%b %d, %Y') }} to {{ r.end_date.strftime('%b %d, %Y') }}
+                            </span>
+                        </div>
+                        
+                        <!-- Export PDF Button -->
+                        <a href="{{ url_for('reports.download', report_id=r.id) }}" class="btn-gradient" style="padding: 6px 14px; font-size: 12px; box-shadow: none;">
+                            <i class="fa-solid fa-file-pdf"></i> Export PDF
+                        </a>
+                    </div>
+                    
+                    <!-- Metrics grid -->
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 13px; text-align: center;">
+                        <div style="background: rgba(255,255,255,0.01); padding: 8px; border-radius: 6px; border: 1px solid var(--glass-border);">
+                            <span style="color: var(--text-muted); font-size: 11px; display: block; margin-bottom: 4px;">Completion</span>
+                            <strong style="color: var(--primary); font-size: 15px;">{{ r.completion_rate }}%</strong>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.01); padding: 8px; border-radius: 6px; border: 1px solid var(--glass-border);">
+                            <span style="color: var(--text-muted); font-size: 11px; display: block; margin-bottom: 4px;">XP Earned</span>
+                            <strong style="color: var(--success); font-size: 15px;">{{ r.score }} XP</strong>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.01); padding: 8px; border-radius: 6px; border: 1px solid var(--glass-border);">
+                            <span style="color: var(--text-muted); font-size: 11px; display: block; margin-bottom: 4px;">Best Habit</span>
+                            <strong style="color: var(--info); font-size: 13px; display: block; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" title="{{ r.best_habit }}">{{ r.best_habit }}</strong>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.01); padding: 8px; border-radius: 6px; border: 1px solid var(--glass-border);">
+                            <span style="color: var(--text-muted); font-size: 11px; display: block; margin-bottom: 4px;">Study Invest</span>
+                            <strong style="color: var(--warning); font-size: 15px;">{{ r.study_hours }}h</strong>
+                        </div>
+                    </div>
+                    
+                </div>
+                {% else %}
+                <div style="text-align: center; color: var(--text-muted); padding: 40px 20px;">
+                    <i class="fa-solid fa-file-invoice" style="font-size: 48px; opacity: 0.3; margin-bottom: 16px; display: block;"></i>
+                    No reports logged yet. Select a timeframe on the left and compile statistics.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

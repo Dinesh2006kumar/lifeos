@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}LifeOS - Preferences & Settings{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>System Settings</h1>
+    <p>Configure theme colors, toggle push reminders, and update account credentials.</p>
+</div>
+
+<div class="dashboard-grid">
+    <!-- System Preferences Card -->
+    <div class="glass-card">
+        <div class="card-header">
+            <h2>Preferences & Alerts</h2>
+        </div>
+        
+        <form action="{{ url_for('settings.index') }}" method="POST" class="card-content" style="display: flex; flex-direction: column; gap: 20px;">
+            <input type="hidden" name="action" value="preferences">
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="theme_color" class="form-label">Accent Theme Color</label>
+                <select class="form-control" id="theme_color" name="theme_color">
+                    <option value="blue" {% if current_user.theme_color == 'blue' %}selected{% endif %}>Blue (Default)</option>
+                    <option value="emerald" {% if current_user.theme_color == 'emerald' %}selected{% endif %}>Emerald</option>
+                    <option value="purple" {% if current_user.theme_color == 'purple' %}selected{% endif %}>Purple</option>
+                    <option value="amber" {% if current_user.theme_color == 'amber' %}selected{% endif %}>Amber</option>
+                    <option value="rose" {% if current_user.theme_color == 'rose' %}selected{% endif %}>Rose</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding-top: 6px;">
+                    <input type="checkbox" name="dark_mode" {% if current_user.dark_mode %}checked{% endif %} style="width: 20px; height: 20px; accent-color: var(--primary);">
+                    Enable Dark Theme (Default)
+                </label>
+            </div>
+            
+            <hr style="border: 0; border-top: 1px solid var(--glass-border);">
+            
+            <h3 style="font-size: 16px; font-weight: 600; color: var(--text-main);"><i class="fa-solid fa-bell"></i> Alerts & Notifications</h3>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" name="reminders_enabled" {% if current_user.reminders_enabled %}checked{% endif %} style="width: 20px; height: 20px; accent-color: var(--primary);">
+                    Enable schedule reminder toasts
+                </label>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" name="browser_notifications" {% if current_user.browser_notifications %}checked{% endif %} style="width: 20px; height: 20px; accent-color: var(--primary);">
+                    Enable native desktop push notifications
+                </label>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px;">
+                <button type="button" id="enable-browser-notifications" class="btn-gradient" style="background: rgba(255,255,255,0.05); color: var(--text-main); box-shadow: none;">
+                    <i class="fa-solid fa-lock-open"></i> Request Permissions
+                </button>
+                <button type="submit" class="btn-gradient">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Preferences
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Security Options Card -->
+    <div class="glass-card" style="height: fit-content;">
+        <div class="card-header">
+            <h2>Change Password</h2>
+        </div>
+        
+        <form action="{{ url_for('settings.index') }}" method="POST" class="card-content" style="display: flex; flex-direction: column; gap: 16px;">
+            <input type="hidden" name="action" value="password">
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="old_password" class="form-label">Current Password</label>
+                <input type="password" class="form-control" id="old_password" name="old_password" required>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="new_password" class="form-label">New Password</label>
+                <input type="password" class="form-control" id="new_password" name="new_password" required>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="confirm_password" class="form-label">Confirm New Password</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+            </div>
+            
+            <button type="submit" class="btn-gradient" style="margin-top: 10px;">
+                <i class="fa-solid fa-key"></i> Update Password
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

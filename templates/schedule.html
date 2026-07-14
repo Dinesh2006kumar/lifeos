@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}LifeOS - Daily Schedule Planner{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1>Daily Schedule</h1>
+        <p>Block out your day to maximize focus and organize routines.</p>
+    </div>
+    
+    <!-- Date Selector Form -->
+    <form action="{{ url_for('schedule.index') }}" method="GET" style="display: flex; gap: 8px; align-items: center;">
+        <label for="date-select" class="form-label" style="margin: 0; white-space: nowrap;">Change Date:</label>
+        <input type="date" id="date-select" name="date" class="form-control" value="{{ selected_date_str }}" onchange="this.form.submit()" style="padding: 8px 12px; font-size: 14px;">
+    </form>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Schedule Time blocks List -->
+    <div class="glass-card">
+        <div class="card-header">
+            <h2>Schedule for {{ selected_date.strftime('%A, %B %d') }}</h2>
+        </div>
+        <div class="card-content" style="padding-top: 10px;">
+            <div class="list-container">
+                {% for s in schedules %}
+                <div class="list-item" style="padding: 16px 20px;">
+                    <div style="display: flex; align-items: center; gap: 20px; flex-grow: 1;">
+                        <!-- Completion Toggle -->
+                        <form action="{{ url_for('schedule.toggle', item_id=s.id) }}" method="POST" style="margin: 0;">
+                            <input type="hidden" name="date" value="{{ selected_date_str }}">
+                            <button type="submit" class="item-check-btn {% if s.completed %}checked{% endif %}">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </form>
+                        
+                        <div>
+                            <span style="font-size: 13px; color: var(--primary); font-weight: 600; display: block; margin-bottom: 2px;">
+                                <i class="fa-regular fa-clock"></i> {{ s.time }}
+                            </span>
+                            <span class="item-title {% if s.completed %}completed{% endif %}" style="font-size: 16px; font-weight: 500;">
+                                {{ s.task_name }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <span style="font-size: 12px; opacity: 0.7; padding: 4px 10px; background: rgba(255,255,255,0.04); border-radius: 12px;">{{ s.category }}</span>
+                        <span class="badge badge-priority-{{ s.priority }}">{{ s.priority }}</span>
+                        
+                        {% if s.reminder %}
+                        <span style="color: var(--primary); font-size: 14px;" title="Reminder Active"><i class="fa-solid fa-bell"></i></span>
+                        {% endif %}
+                        
+                        <!-- Delete Schedule Item -->
+                        <form action="{{ url_for('schedule.delete', item_id=s.id) }}" method="POST" style="margin: 0; display: inline;">
+                            <button type="submit" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; font-size: 16px;" onclick="return confirm('Are you sure you want to delete this block?')" title="Delete Block">
+                                <i class="fa-solid fa-trash-can" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <div style="text-align: center; color: var(--text-muted); padding: 40px 20px;">
+                    <i class="fa-solid fa-calendar-xmark" style="font-size: 48px; opacity: 0.3; margin-bottom: 16px; display: block;"></i>
+                    No tasks scheduled for this day. Fill out the form on the right to block out your time.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Time block Panel -->
+    <div class="glass-card" style="height: fit-content;">
+        <div class="card-header">
+            <h2>Block Out Time</h2>
+        </div>
+        <form action="{{ url_for('schedule.add') }}" method="POST" class="card-content" style="display: flex; flex-direction: column; gap: 16px;">
+            <input type="hidden" name="date" value="{{ selected_date_str }}">
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="task_name" class="form-label">Activity Name</label>
+                <input type="text" class="form-control" id="task_name" name="task_name" placeholder="e.g. Python Learning" required>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="time" class="form-label">Start Time</label>
+                <input type="time" class="form-control" id="time" name="time" required>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="category" class="form-label">Category</label>
+                <select class="form-control" id="category" name="category">
+                    <option value="Routine">Routine</option>
+                    <option value="Study">Study</option>
+                    <option value="Work">Work</option>
+                    <option value="Health">Health</option>
+                    <option value="Leisure">Leisure</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="priority" class="form-label">Priority</label>
+                <select class="form-control" id="priority" name="priority">
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding-top: 6px;">
+                    <input type="checkbox" name="reminder" style="width: 18px; height: 18px; accent-color: var(--primary);">
+                    Enable System Notification Alert
+                </label>
+            </div>
+            
+            <button type="submit" class="btn-gradient" style="margin-top: 10px;">
+                <i class="fa-solid fa-calendar-plus"></i> Add Schedule Block
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
